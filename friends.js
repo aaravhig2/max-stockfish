@@ -37,7 +37,7 @@ function render() {
         button.onclick = ()=>choose(square);
         el("board").append(button);
     }
-    el("review-open").disabled = !game.history().length || connected && !game.game_over();
+    updateGameResult(game, color);
     el("moves").textContent = game.pgn();
     if (connected) status.textContent = game.in_checkmate() ? "Checkmate. " + (game.turn() === "w" ? "Black" : "White") + " wins." : game.in_draw() ? "Draw." : (game.turn() === color ? "Your move" : "Friend’s move") + (game.in_check() ? " · Check" : "") + " · You play " + (color === "w" ? "White" : "Black");
 }
@@ -95,7 +95,9 @@ function attach(conn) {
     conn.on("error", closed);
 }
 try {
-    el("review-open").onclick = ()=>openChessReview(game.history());
+    el("review-open").onclick = ()=>{
+        if (game.game_over()) openChessReview(game.history());
+    };
     game = new Chess();
     render();
     const codeInput = el("code");

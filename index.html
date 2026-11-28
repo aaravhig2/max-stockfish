@@ -51,7 +51,7 @@
           </div>
         </div>
 
-        <button id="review-open" class="ghost-button" disabled>Review game</button>
+        <button hidden id="review-open" class="ghost-button" disabled>Review game</button>
         <div class="log-header">
           <h2>Move log</h2>
           <button id="copyFenButton" class="ghost-button" type="button" title="Copy current FEN">Copy FEN</button>
@@ -59,8 +59,13 @@
         <ol id="moveLog" class="move-log" aria-label="Move history"></ol>
       </aside>
     </section>
-  <dialog id="review" aria-labelledby="review-title">
+  <dialog id="game-result" aria-labelledby="finish-title">
+  <h2 id="finish-title"></h2><p id="finish-reason"></p>
+  <button id="finish-review">Game Review</button><button id="finish-close">Back to board</button>
+</dialog>
+<dialog id="review" aria-labelledby="review-title">
   <header><h2 id="review-title">Game review</h2><button id="review-close" type="button">Close</button></header>
+  <label class="review-picker">Jump to move <select id="review-select"></select></label>
   <div id="review-board" aria-label="Reviewed position"></div>
   <nav aria-label="Replay moves"><button id="review-prev">← Previous</button><strong id="review-count"></strong><button id="review-next">Next →</button></nav>
   <p id="review-result" role="status"></p>
