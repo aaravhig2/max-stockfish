@@ -62,9 +62,24 @@ function attach(conn) {
 try {
   game = new Chess();
   render();
-  if (room && !/^maxchess-[a-f0-9-]{36}$/.test(room)) throw Error("Invalid invite");
-  const peer = room ? new Peer() : new Peer("maxchess-" + crypto.randomUUID());
-  peer.on("error", err => {if (!connected) status.textContent = err.type === "peer-unavailable" ? "Room unavailable. Ask your friend for a fresh invite." : "Connection failed. Create a new room or try another network.";});
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const codeInput = el("code") as HTMLInputElement;
+  el("lobby").onsubmit = event => {
+    event.preventDefault();
+    const code = codeInput.value.trim().toUpperCase();
+    if (code.length !== 6 || [...code].some(char => !alphabet.includes(char))) {
+      status.textContent = "Check the six letters and digits in the room code.";
+      return;
+    }
+    location.assign("friends.html#maxchess-" + code);
+  };
+  window.addEventListener("hashchange", () => location.reload());
+  function startRoom() {
+  el("lobby").hidden = true;
+  status.textContent = "Connecting…";
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => alphabet[byte % 32]).join("");
+  const peer = room ? new Peer() : new Peer("maxchess-" + code);
+  peer.on("error", err => {if (!connected) status.textContent = err.type === "peer-unavailable" ? "Room unavailable. Ask your friend for a fresh code." : "Connection failed. Create a new room or try another network.";});
   peer.on("connection", conn => {if (room) conn.on("open", () => conn.close()); else attach(conn);});
   peer.on("open", id => {
     if (room) {
@@ -72,13 +87,16 @@ try {
       attach(peer.connect(room,{reliable:true}));
       return;
     }
-    status.textContent = "Share this link with a friend and keep this tab open. You play White.";
+    status.textContent = "Share this code and keep the room open. You play White.";
     const link = el("link") as HTMLInputElement;
-    link.value = location.href.split("#")[0] + "#" + id;
+    link.value = id.slice("maxchess-".length);
     el("invite").hidden = false;
     el("copy").onclick = async () => {
       try {await navigator.clipboard.writeText(link.value); el("copy").textContent = "Copied";}
       catch {link.focus(); link.select();}
     };
   });
+  }
+  el("create").onclick = startRoom;
+  if (room) startRoom();
 } catch {status.textContent = "Unable to open this room. Check your connection or create a new room.";}

@@ -1,0 +1,26 @@
+:root {color-scheme:dark}
+body {background:#1b201d;color:#f3f0df;font-family:Inter,system-ui,sans-serif}
+.mode-nav {display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:12px 0 18px;border-bottom:1px solid #455044;margin-bottom:20px}
+.mode-nav strong {font-size:clamp(16px,3vw,24px);letter-spacing:-.04em;white-space:nowrap}
+.mode-nav strong span {color:#c1dc9c;font-size:1.4em}
+.mode-nav div {display:flex;background:#2b332d;border-radius:12px;padding:4px}
+.mode-nav a {text-decoration:none;color:#ddd;padding:10px clamp(8px,2vw,18px);border-radius:9px;font-weight:700;font-size:.9rem}
+.mode-nav a[aria-current] {background:#bdd99c;color:#1a2714}
+.hero-card,.game-layout,.board-card,.panel-card {box-shadow:none;backdrop-filter:none}
+.hero-card {background:none;border:0;padding:0;flex-direction:row;align-items:center}
+h1,.friend-shell h1 {font:600 clamp(30px,5vw,52px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:0}
+.hint {color:#c4cbbf;margin:6px 0 0}
+.game-layout {padding:0;border:none;background:none;align-items:start}
+.board-card {background:none;border:0;padding:0;display:block}
+.board {width:100%}
+.panel-card,#lobby,#invite {background:#29312b;border-radius:14px}
+.primary-button,#lobby button,#copy {background:#bdd99c;color:#1a2714;border:none;border-radius:8px;padding:12px 16px;font-weight:750;box-shadow:none;cursor:pointer}
+#board .picked {box-shadow:inset 0 0 0 4px #edca54}
+#board .target::after {content:"";position:absolute;inset:34%;background:#22332269;border-radius:100%;pointer-events:none}
+#board [data-square] {touch-action:manipulation}
+.friend-shell {width:min(100% - 20px,980px);padding:12px 0 32px}
+#lobby,#invite {display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:16px;padding:16px}
+#lobby label,#invite label {display:grid;gap:4px;font-size:.86rem}
+#lobby input,#invite input {width:9em;text-transform:uppercase;letter-spacing:.15em;font-weight:750}
+[hidden] {display:none!important}
+@media(max-width:600px){.app-shell {width:calc(100% - 16px)}.hero-card {gap:8px;margin-bottom:16px}.panel-card {padding:16px}.move-log {min-height:4em}.primary-button {padding:12px}.friend-shell #board {width:100%}.mode-nav {margin-bottom:16px}}

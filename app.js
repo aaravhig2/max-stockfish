@@ -44,6 +44,7 @@
   }
 
   function refreshUi() {
+    clearSelection();
     board.position(game.fen(), false);
     updateTurnIndicator();
     renderMoveLog();
@@ -181,9 +182,32 @@
     board.position(game.fen());
   }
 
+  let selected = '';
+  function clearSelection() {
+    selected = '';
+    boardElement.querySelectorAll('.picked,.target').forEach(el => el.classList.remove('picked','target'));
+  }
+  function tapSquare(event) {
+    const cell = event.target.closest('[data-square]');
+    if (!cell || !engineReady || engineThinking || game.turn() !== 'w' || game.game_over()) return;
+    const square = cell.dataset.square;
+    const previous = selected;
+    clearSelection();
+    if (square === previous) return;
+    if (game.get(square)?.color === 'w') {
+      selected = square;
+      cell.classList.add('picked');
+      for (const move of game.moves({square, verbose:true})) {
+        boardElement.querySelector('[data-square="' + move.to + '"]').classList.add('target');
+      }
+    } else if (previous) {
+      onDrop(previous, square);
+    }
+  }
+
   function initializeBoard() {
     board = Chessboard(boardElement, {
-      draggable: true,
+      draggable: !window.matchMedia("(any-pointer: coarse)").matches,
       position: 'start',
       // Using local piece images from img/chesspeices/wikipedia directory
       // For local development, ensure you run a local server (see README-setup.md)
@@ -192,6 +216,7 @@
       onDrop,
       onSnapEnd
     });
+    boardElement.addEventListener('click', tapSquare);
     window.addEventListener('resize', () => board.resize());
   }
 
