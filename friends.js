@@ -2,24 +2,6 @@ const el = (id)=>document.getElementById(id);
 const status = el("status");
 const room = location.hash.slice(1);
 const color = room ? "b" : "w";
-const icons = {
-    w: {
-        k: "♔",
-        q: "♕",
-        r: "♖",
-        b: "♗",
-        n: "♘",
-        p: "♙"
-    },
-    b: {
-        k: "♚",
-        q: "♛",
-        r: "♜",
-        b: "♝",
-        n: "♞",
-        p: "♟"
-    }
-};
 let selected = "";
 let connected = false;
 let channel;
@@ -35,7 +17,13 @@ function render() {
         const button = document.createElement("button");
         button.classList.toggle("dark", game.square_color(square) === "dark");
         button.classList.toggle("selected", square === selected);
-        button.textContent = piece ? icons[piece.color][piece.type] : "";
+        if (piece) {
+            const image = document.createElement("img");
+            image.src = "img/chesspeices/wikipedia/" + piece.color + piece.type.toUpperCase() + ".png";
+            image.alt = "";
+            image.draggable = false;
+            button.append(image);
+        }
         button.setAttribute("aria-label", square + (piece ? " " + (piece.color === "w" ? "white " : "black ") + ({
             p: "pawn",
             n: "knight",
@@ -44,9 +32,8 @@ function render() {
             q: "queen",
             k: "king"
         })[piece.type] : " empty"));
-        const coord = document.createElement("small");
-        coord.textContent = square;
-        button.append(coord);
+        if (square[0] === (color === "w" ? "a" : "h")) button.dataset.rank = square[1];
+        if (square[1] === (color === "w" ? "1" : "8")) button.dataset.file = square[0];
         button.onclick = ()=>choose(square);
         el("board").append(button);
     }

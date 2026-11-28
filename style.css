@@ -140,3 +140,6 @@ h2 { margin: 0; font-size: 1.15rem; }
   .status-grid { grid-template-columns: 1fr; }
   .move-log { max-height: 280px; }
 }
+
+#board .white-1e1d7 { background: #eeeed2; color: #516b38; }
+#board .black-3c85d { background: #769656; color: #f4f4de; }
