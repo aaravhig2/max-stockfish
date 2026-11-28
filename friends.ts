@@ -1,0 +1,80 @@
+// Browser globals are provided by the pinned chess.js and PeerJS scripts.
+type Move = {from:string; to:string; promotion:string};
+const el = (id:string) => document.getElementById(id)!;
+const status = el("status");
+const room = location.hash.slice(1);
+const color = room ? "b" : "w";
+const icons = {w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
+let selected = "";
+let connected = false;
+let channel;
+let game;
+function render() {
+  el("board").replaceChildren();
+  const squares = [...game.SQUARES];
+  if (color === "b") squares.reverse();
+  for (const square of squares) {
+    const piece = game.get(square);
+    const button = document.createElement("button");
+    button.classList.toggle("dark",game.square_color(square) === "dark");
+    button.classList.toggle("selected",square === selected);
+    button.textContent = piece ? icons[piece.color][piece.type] : "";
+    button.setAttribute("aria-label", square + (piece ? " " + (piece.color === "w" ? "white " : "black ") + ({p:"pawn",n:"knight",b:"bishop",r:"rook",q:"queen",k:"king"})[piece.type] : " empty"));
+    const coord = document.createElement("small");
+    coord.textContent = square;
+    button.append(coord);
+    button.onclick = () => choose(square);
+    el("board").append(button);
+  }
+  el("moves").textContent = game.pgn();
+  if (connected) status.textContent = game.in_checkmate() ? "Checkmate. " + (game.turn() === "w" ? "Black" : "White") + " wins." : game.in_draw() ? "Draw." : (game.turn() === color ? "Your move" : "Friend’s move") + (game.in_check() ? " · Check" : "") + " · You play " + (color === "w" ? "White" : "Black");
+}
+function choose(square:string) {
+  if (!connected || game.turn() !== color || game.game_over()) return;
+  if (game.get(square)?.color === color) selected = selected === square ? "" : square;
+  else if (selected) {
+    const move:Move = {from:selected,to:square,promotion:(el("promotion") as HTMLSelectElement).value};
+    const ply = game.history().length;
+    if (!game.move(move)) return;
+    selected = "";
+    channel.send({ply,move});
+  }
+  render();
+}
+function attach(conn) {
+  if (channel) { conn.on("open", () => conn.close()); return; }
+  channel = conn;
+  conn.on("open", () => {connected = true; el("invite").hidden = true; render();});
+  conn.on("data", packet => {
+    if (!connected || game.game_over() || game.turn() === color || packet?.ply !== game.history().length) return;
+    const m = packet.move;
+    if (!m || !/^[a-h][1-8]$/.test(m.from) || !/^[a-h][1-8]$/.test(m.to) || !["q","r","b","n"].includes(m.promotion)) return;
+    if (game.move({from:m.from,to:m.to,promotion:m.promotion})) render();
+  });
+  const closed = () => {connected = false; status.textContent = "Connection ended. Create a new room to play again.";};
+  conn.on("close",closed);
+  conn.on("error",closed);
+}
+try {
+  game = new Chess();
+  render();
+  if (room && !/^maxchess-[a-f0-9-]{36}$/.test(room)) throw Error("Invalid invite");
+  const peer = room ? new Peer() : new Peer("maxchess-" + crypto.randomUUID());
+  peer.on("error", err => {if (!connected) status.textContent = err.type === "peer-unavailable" ? "Room unavailable. Ask your friend for a fresh invite." : "Connection failed. Create a new room or try another network.";});
+  peer.on("connection", conn => {if (room) conn.on("open", () => conn.close()); else attach(conn);});
+  peer.on("open", id => {
+    if (room) {
+      status.textContent = "Joining your friend…";
+      attach(peer.connect(room,{reliable:true}));
+      return;
+    }
+    status.textContent = "Share this link with a friend and keep this tab open. You play White.";
+    const link = el("link") as HTMLInputElement;
+    link.value = location.href.split("#")[0] + "#" + id;
+    el("invite").hidden = false;
+    el("copy").onclick = async () => {
+      try {await navigator.clipboard.writeText(link.value); el("copy").textContent = "Copied";}
+      catch {link.focus(); link.select();}
+    };
+  });
+} catch {status.textContent = "Unable to open this room. Check your connection or create a new room.";}
