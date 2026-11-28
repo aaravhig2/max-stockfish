@@ -62,24 +62,33 @@ function attach(conn) {
 try {
   game = new Chess();
   render();
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const codeInput = el("code") as HTMLInputElement;
   el("lobby").onsubmit = event => {
     event.preventDefault();
     const code = codeInput.value.trim().toUpperCase();
-    if (code.length !== 6 || [...code].some(char => !alphabet.includes(char))) {
-      status.textContent = "Check the six letters and digits in the room code.";
+    if (!/^\d{4}$/.test(code)) {
+      status.textContent = "Enter the four digits from your friend.";
       return;
     }
     location.assign("friends.html#maxchess-" + code);
   };
+  codeInput.addEventListener("input", () => {
+    codeInput.value = codeInput.value.replace(/\D/g, "").slice(0,4);
+    if (codeInput.value.length === 4) (el("lobby") as HTMLFormElement).requestSubmit();
+  });
   window.addEventListener("hashchange", () => location.reload());
-  function startRoom() {
+  function startRoom(attempt = 0) {
   el("lobby").hidden = true;
   status.textContent = "Connecting…";
-  const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => alphabet[byte % 32]).join("");
+  const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, "0");
   const peer = room ? new Peer() : new Peer("maxchess-" + code);
-  peer.on("error", err => {if (!connected) status.textContent = err.type === "peer-unavailable" ? "Room unavailable. Ask your friend for a fresh code." : "Connection failed. Create a new room or try another network.";});
+  peer.on("error", err => {
+    if (!room && err.type === "unavailable-id" && attempt < 12) {
+      peer.destroy();
+      startRoom(attempt + 1);
+      return;
+    }
+    if (!connected) status.textContent = err.type === "peer-unavailable" ? "Room unavailable. Ask your friend for a fresh code." : "Connection failed. Create a new room or try another network.";});
   peer.on("connection", conn => {if (room) conn.on("open", () => conn.close()); else attach(conn);});
   peer.on("open", id => {
     if (room) {
@@ -97,6 +106,6 @@ try {
     };
   });
   }
-  el("create").onclick = startRoom;
+  el("create").onclick = () => startRoom();
   if (room) startRoom();
 } catch {status.textContent = "Unable to open this room. Check your connection or create a new room.";}

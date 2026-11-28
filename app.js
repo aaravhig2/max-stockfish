@@ -160,15 +160,9 @@
     return 'Game over';
   }
 
-  function onDragStart(_source, piece) {
-    if (game.game_over() || engineThinking || !engineReady) return false;
-    if (game.turn() !== 'w') return false;
-    return piece.startsWith('w');
-  }
-
-  function onDrop(source, target) {
+  function playMove(source, target) {
     const move = game.move({ from: source, to: target, promotion: 'q' });
-    if (move === null) return 'snapback';
+    if (move === null) return;
     refreshUi();
     if (game.game_over()) {
       setStatus(describeGameOver(), 'error');
@@ -176,10 +170,6 @@
       window.setTimeout(requestEngineMove, 250);
     }
     return undefined;
-  }
-
-  function onSnapEnd() {
-    board.position(game.fen());
   }
 
   let selected = '';
@@ -201,20 +191,17 @@
         boardElement.querySelector('[data-square="' + move.to + '"]').classList.add('target');
       }
     } else if (previous) {
-      onDrop(previous, square);
+      playMove(previous, square);
     }
   }
 
   function initializeBoard() {
     board = Chessboard(boardElement, {
-      draggable: !window.matchMedia("(any-pointer: coarse)").matches,
+      draggable: false,
       position: 'start',
       // Using local piece images from img/chesspeices/wikipedia directory
       // For local development, ensure you run a local server (see README-setup.md)
-      pieceTheme: 'img/chesspeices/wikipedia/{piece}.png',
-      onDragStart,
-      onDrop,
-      onSnapEnd
+      pieceTheme: 'img/chesspeices/wikipedia/{piece}.png'
     });
     boardElement.addEventListener('click', tapSquare);
     window.addEventListener('resize', () => board.resize());
