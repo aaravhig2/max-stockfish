@@ -44,6 +44,7 @@
   }
 
   function refreshUi() {
+    document.getElementById("review-open").disabled = !game.history().length;
     clearSelection();
     board.position(game.fen(), false);
     updateTurnIndicator();
@@ -255,6 +256,7 @@
   newGameButton.addEventListener('click', newGame);
   copyFenButton.addEventListener('click', copyFen);
 
+  document.getElementById('review-open').onclick = () => openChessReview(game.history());
   initializeBoard();
   initializeEngine();
   refreshUi();

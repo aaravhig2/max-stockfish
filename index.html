@@ -51,6 +51,7 @@
           </div>
         </div>
 
+        <button id="review-open" class="ghost-button" disabled>Review game</button>
         <div class="log-header">
           <h2>Move log</h2>
           <button id="copyFenButton" class="ghost-button" type="button" title="Copy current FEN">Copy FEN</button>
@@ -58,7 +59,13 @@
         <ol id="moveLog" class="move-log" aria-label="Move history"></ol>
       </aside>
     </section>
-  </main>
+  <dialog id="review" aria-labelledby="review-title">
+  <header><h2 id="review-title">Game review</h2><button id="review-close" type="button">Close</button></header>
+  <div id="review-board" aria-label="Reviewed position"></div>
+  <nav aria-label="Replay moves"><button id="review-prev">← Previous</button><strong id="review-count"></strong><button id="review-next">Next →</button></nav>
+  <p id="review-result" role="status"></p>
+</dialog>
+</main>
 
   <script
     src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
@@ -68,7 +75,8 @@
     src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"
     crossorigin="anonymous"
     referrerpolicy="no-referrer"></script>
-  <script src="https://unpkg.com/chess.js@0.12.1/chess.js"></script>
+  <link rel="stylesheet" href="review.css"><script src="review.js"></script>
+<script src="https://unpkg.com/chess.js@0.12.1/chess.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
